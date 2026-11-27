@@ -24,8 +24,8 @@ def verify_password(raw: str, hashed: str) -> bool:
 def create_access_token(user_id: int, expires_in: timedelta | None = None) -> str:
     expires_at = datetime.now(UTC) + (expires_in or timedelta(minutes=settings.jwt_expire_minutes))
     claims = {
-        "sub": str(user_id),
-        "exp": expires_at,
+        "sub": str(user_id),  # subject is the user id
+        "exp": expires_at,  # expiration time
     }  # PyJWT require "sub" (subject) to be a string and "exp" (expiration time) to be datetime obj
     return jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
 
