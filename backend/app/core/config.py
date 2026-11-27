@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]  # app/core/config.py -> backend/
@@ -16,8 +16,8 @@ class Settings(BaseSettings):
 
     app_env: str = "dev"
     database_url: str  # required on purpose: not default
-    jwt_secret: str  # required on purpose: not default
-    jwt_expire_minutes: int = 30
+    jwt_secret: str = Field(min_length=32)  # required on purpose: not default
+    jwt_expire_minutes: int = 30  # required, and long enough for HS256 (RFC 7518)
     cors_origins: list[str] = ["http://localhost:5173"]  # allow requests from the frontend
 
     @field_validator(
