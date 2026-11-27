@@ -8,6 +8,8 @@ from app.core.config import settings
 # Argon2id with the library's recommended settings. The salt is random and stored inside the hash.
 password_hash = PasswordHash.recommended()
 
+DUMMY_HASH = password_hash.hash("not-a-real-password")
+
 ALGORITHM = "HS256"
 
 
