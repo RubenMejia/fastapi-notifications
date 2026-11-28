@@ -39,6 +39,7 @@ async def test_me_with_expired_token_returns_401(client: AsyncClient, user: User
     response = await client.get(ME_URL, headers={"Authorization": f"Bearer {expired}"})
 
     assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
 
 
 async def test_me_with_token_of_deleted_user_returns_401(

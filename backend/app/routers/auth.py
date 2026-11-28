@@ -12,11 +12,7 @@ from app.services.auth_service import AuthService
 
 LoginForm = Annotated[OAuth2PasswordRequestForm, Depends()]
 
-router = APIRouter(
-    prefix="/api/auth",
-    tags=["auth"],
-    responses={status.HTTP_401_UNAUTHORIZED: {"description": "Invalid emial or password"}},
-)
+router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 # Dependency injection function, like a constructor

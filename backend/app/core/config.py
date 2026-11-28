@@ -16,8 +16,8 @@ class Settings(BaseSettings):
 
     app_env: str = "dev"
     database_url: str  # required on purpose: not default
-    jwt_secret: str = Field(min_length=32)  # required on purpose: not default
-    jwt_expire_minutes: int = 30  # required, and long enough for HS256 (RFC 7518)
+    jwt_secret: str = Field(min_length=32)  # required, and long enough for HS256 (RFC 7518)
+    jwt_expire_minutes: int = 30  # access token lifetime
     cors_origins: list[str] = ["http://localhost:5173"]  # allow requests from the frontend
 
     @field_validator(

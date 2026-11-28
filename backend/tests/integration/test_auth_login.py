@@ -14,7 +14,7 @@ async def test_login_returns_token(client: AsyncClient, user: User) -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert body["token_type"] == "Bearer"
+    assert body["token_type"] == "bearer"
     assert decode_access_token(body["access_token"]) == user.id
 
 
