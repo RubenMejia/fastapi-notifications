@@ -1,5 +1,7 @@
 import os
 
+from app.models import User
+
 # before any app import: settings must read .env.test. if not set, database will refuse to connect.
 os.environ["APP_ENV"] = "test"
 
@@ -17,6 +19,7 @@ from app.core.config import BACKEND_DIR, settings
 from app.db.base import Base
 from app.db.session import get_db, get_session_factory
 from app.main import app
+from tests.factories import auth_headers_for, create_user
 
 # Safety guard: never run tests against a database whose name does not end in _test.
 TEST_DB_NAME = make_url(settings.database_url).database or ""
@@ -61,3 +64,25 @@ async def client(db: AsyncSession) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def user(db: AsyncSession) -> User:
+    """A registered user: ana@example.com, password TEST_PASSWORD."""
+    return await create_user(db, "ana@example.com")
+
+
+@pytest.fixture
+async def other_user(db: AsyncSession) -> User:
+    """A second user, for ownership tests from NOT-06 on."""
+    return await create_user(db, "bob@example.com")
+
+
+@pytest.fixture
+def auth_headers(user: User) -> dict[str, str]:
+    return auth_headers_for(user)
+
+
+@pytest.fixture
+def other_auth_headers(other_user: User) -> dict[str, str]:
+    return auth_headers_for(other_user)

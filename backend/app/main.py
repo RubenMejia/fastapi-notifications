@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 # import settings. A missing variable stops the server at import time before it accepts any request.
 from app.core.config import settings
-from app.core.errors import EmailAlreadyRegisteredError
+from app.core.errors import EmailAlreadyRegisteredError, InvalidCredentialsError
 from app.db.session import engine
 from app.routers import auth, health
 
@@ -75,4 +75,16 @@ async def validation_error_handler(
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={"detail": jsonable_encoder(errors)},
+    )
+
+
+@app.exception_handler(InvalidCredentialsError)
+async def invalid_credentials_handler(
+    request: Request,
+    exc: InvalidCredentialsError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        content={"detail": "Invalid email or password"},
+        headers={"WWW-Authenticate": "Bearer"},
     )

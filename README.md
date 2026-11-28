@@ -5,6 +5,8 @@ Built with Python and FastAPI as a take-home challenge.
 
 ## Features
 - Register with email and password (`POST /api/auth/register`)
+- Log in with email and password and get a 30-minute JWT (`POST /api/auth/login`)
+- See who you are logged in as (`GET /api/auth/me`); Swagger's **Authorize** button logs in from `/docs`
 
 _More as features land (NOT-05 to NOT-11)._
 
@@ -33,6 +35,8 @@ Stop the test database with `docker compose -f docker-compose.test.yml down`.
 
 ## Environment variables
 All variables are listed in `backend/.env.example`.
+`JWT_SECRET` must be at least 32 characters; the app refuses to start otherwise. Generate one with
+`uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 ## Routes
 Interactive documentation: `/docs` (Swagger UI) and `/redoc`.
@@ -49,11 +53,17 @@ Interactive documentation: `/docs` (Swagger UI) and `/redoc`.
 - **Domain errors mapped to HTTP in one place:** services raise `EmailAlreadyRegisteredError` and `main.py` maps it to 409. The unique constraint backs the service's pre-check, so two simultaneous registrations still get a 409, never a 500.
 - **Strict input:** unknown fields are rejected with 422, and passwords must be 8 to 128 characters.
 - **422 responses never echo what was sent:** FastAPI's default validation error repeats each rejected value, which would return a password to the client. A handler in `main.py` keeps the error's type, location and message and drops the value.
+- **JWT access tokens (HS256, 30 minutes, `sub` = user id):** stateless authentication. On every request `get_current_user` checks the signature, the expiry and that the user still exists.
+- **One 401 for every bad credential, in the same time:** an unknown email is verified against a dummy hash, so neither the message nor the response time reveals which emails have accounts.
+- **A JWT secret of at least 32 bytes:** `Settings` refuses a shorter one, as RFC 7518 asks for HS256.
+- **Test users are created directly, not through the API:** fixtures insert a user with a pre-computed hash and mint its token, so each test skips two Argon2 runs. Login has its own endpoint tests.
 
 ## Areas to improve
 - A readiness check that also pings the database; today `/health` only proves the process is up.
 - Case-insensitive uniqueness is enforced by the API, which lowercases emails. A unique index on `lower(email)`, or a `CITEXT` column, would also cover writes that bypass the API.
 - Registration reveals whether an email already exists (409). That is fine for this challenge; a production sign-up could answer the same way in both cases and confirm by email.
+- No refresh tokens or server-side logout: a stolen token works until it expires (30 minutes). Production would pair short access tokens with rotating refresh tokens, or keep a denylist of revoked token ids for logout.
+- No rate limiting on login: Argon2 slows each guess, but a limit per IP and per account would stop online brute force.
 
 ## Technologies
 Python 3.13 · FastAPI · SQLAlchemy 2.0 (async) · Alembic · PostgreSQL 16 · Docker · pydantic-settings · Ruff · pre-commit · pwdlib (Argon2)
