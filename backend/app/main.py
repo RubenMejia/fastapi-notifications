@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.errors import EmailAlreadyRegisteredError, InvalidCredentialsError
 from app.db.session import engine
-from app.routers import auth, health
+from app.routers import auth, health, notifications
 
 # prints next to the server's own startup lines.
 # that means we can see the logs in the terminal where the server is running.useful for debugging.
@@ -48,6 +48,7 @@ app = FastAPI(
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(notifications.router)
 
 
 @app.exception_handler(EmailAlreadyRegisteredError)
