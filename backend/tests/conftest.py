@@ -1,7 +1,5 @@
 import os
 
-from app.models import User
-
 # before any app import: settings must read .env.test. if not set, database will refuse to connect.
 os.environ["APP_ENV"] = "test"
 
@@ -19,6 +17,7 @@ from app.core.config import BACKEND_DIR, settings
 from app.db.base import Base
 from app.db.session import get_db, get_session_factory
 from app.main import app
+from app.models import User
 from tests.factories import auth_headers_for, create_user
 
 # Safety guard: never run tests against a database whose name does not end in _test.

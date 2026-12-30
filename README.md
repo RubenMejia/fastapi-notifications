@@ -7,6 +7,7 @@ Built with Python and FastAPI as a take-home challenge.
 - Register with email and password (`POST /api/auth/register`)
 - Log in with email and password and get a 30-minute JWT (`POST /api/auth/login`)
 - See who you are logged in as (`GET /api/auth/me`); Swagger's **Authorize** button logs in from `/docs`
+- Create a notification with a title, content, channel (email, SMS or push) and recipient (`POST /api/notifications`); it belongs to the logged-in user and starts as `pending`
 
 _More as features land (NOT-05 to NOT-11)._
 
@@ -57,6 +58,10 @@ Interactive documentation: `/docs` (Swagger UI) and `/redoc`.
 - **One 401 for every bad credential, in the same time:** an unknown email is verified against a dummy hash, so neither the message nor the response time reveals which emails have accounts.
 - **A JWT secret of at least 32 bytes:** `Settings` refuses a shorter one, as RFC 7518 asks for HS256.
 - **Test users are created directly, not through the API:** fixtures insert a user with a pre-computed hash and mint its token, so each test skips two Argon2 runs. Login has its own endpoint tests.
+- **Owner from the token, never from the body:** `NotificationCreate` has no `owner_id` and rejects unknown fields, so a client cannot create a notification for someone else.
+- **Integrity in the database too:** `owner_id` is a foreign key with `ON DELETE CASCADE` and an index, and `status` has a server default plus a `CHECK` constraint for its three values.
+- **Channel as a plain string column:** no database enum, so adding a channel needs no migration. For now the API accepts the three channels with a `Literal`; the sender registry replaces it in NOT-09.
+- **Inputs stripped and limited to the column sizes:** title 1–120 characters, content 1–2000, recipient up to 255, so the API answers 422 before the database could fail with a 500.
 
 ## Areas to improve
 - A readiness check that also pings the database; today `/health` only proves the process is up.
